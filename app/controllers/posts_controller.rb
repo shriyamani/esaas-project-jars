@@ -7,7 +7,7 @@ class PostsController < ApplicationController
     sm5586@barnard.edu
   ].freeze
 
-  before_action :set_active_post, only: [ :show, :report ]
+  before_action :set_active_post, only: [ :show, :report, :image ]
   before_action :set_post, only: [ :edit, :update, :destroy ]
   before_action :authorize_author!, only: [ :edit, :update, :destroy ]
 
@@ -108,6 +108,14 @@ class PostsController < ApplicationController
     redirect_to @post, notice: "Post reported to the LionDen team."
   end
 
+  def image
+    if @post.image?
+      send_data @post.image_data, type: @post.image_content_type, disposition: "inline"
+    else
+      head :not_found
+    end
+  end
+
   private
 
   def set_active_post
@@ -146,7 +154,9 @@ class PostsController < ApplicationController
       :location,
       :date,
       :time,
-      :spots_available
+      :spots_available,
+      :image,
+      :remove_image
     )
   end
 end

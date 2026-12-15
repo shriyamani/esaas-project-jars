@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_224200) do
   create_table "category_follows", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "category", null: false
@@ -104,6 +104,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_180000) do
     t.string "location"
     t.string "expiration_preset"
     t.integer "spots_available"
+    t.binary "image_data"
+    t.string "image_content_type"
     t.index ["category"], name: "index_posts_on_category"
     t.index ["event_date"], name: "index_posts_on_event_date"
     t.index ["expires_at"], name: "index_posts_on_expires_at"

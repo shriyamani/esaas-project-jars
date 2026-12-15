@@ -27,6 +27,20 @@
   </div>
 
   <div class="form_field">
+    <%= form.label :image, "Image (optional, max 2 MB)", class: "form_label" %>
+    <%= form.file_field :image, accept: "image/png,image/jpeg,image/gif,image/webp", class: "form_input" %>
+    <% if post.persisted? && post.image? %>
+      <div class="mt-2">
+        <%= image_tag image_post_path(post), alt: post.title, class: "img-fluid rounded mb-2", style: "max-height: 160px;" %>
+        <label class="d-block">
+          <%= form.check_box :remove_image %>
+          Remove current image
+        </label>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="form_field">
     <%= form.label :spots_available, "Spots available (optional)", class: "form_label" %>
     <%= form.number_field :spots_available,
           min: 1,
