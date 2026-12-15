@@ -5,6 +5,7 @@ Rails.application.routes.draw do
     delete "users/sign_out", to: "devise/sessions#destroy", as: :destroy_user_session
   end
   resources :posts do
+    post :report, on: :member
     resources :replies, only: [ :create, :edit, :update, :destroy ]
     resource :like, only: [ :create, :destroy ]
     resource :rsvp, only: [ :create, :destroy ]

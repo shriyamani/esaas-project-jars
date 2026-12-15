@@ -32,6 +32,17 @@
                 form: { class: "inline_form" },
                 data: { turbo_confirm: "Delete this post?" } %>
         </div>
+      <% else %>
+        <div class="post_detail_actions">
+          <% if @already_reported %>
+            <span class="small_button" aria-disabled="true">Reported</span>
+          <% else %>
+            <%= button_to "Report", report_post_path(@post), method: :post,
+                  class: "small_button",
+                  form: { class: "inline_form" },
+                  data: { turbo_confirm: "Report this post for community violations?" } %>
+          <% end %>
+        </div>
       <% end %>
     </header>
 
