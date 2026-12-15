@@ -1,7 +1,13 @@
 class PostsController < ApplicationController
   REPLIES_PREVIEW_COUNT = 5
+  MODERATOR_EMAILS = %w[
+    ay2667@columbia.edu
+    rc3934@columbia.edu
+    jsw2219@columbia.edu
+    sm5586@barnard.edu
+  ].freeze
 
-  before_action :set_active_post, only: [ :show ]
+  before_action :set_active_post, only: [ :show, :report ]
   before_action :set_post, only: [ :edit, :update, :destroy ]
   before_action :authorize_author!, only: [ :edit, :update, :destroy ]
 
@@ -38,6 +44,7 @@ class PostsController < ApplicationController
   end
 
   def show
+    @already_reported = @post.user != current_user && already_reported?(@post)
     all_replies = @post.replies.includes(:user).order(created_at: :desc, id: :desc).to_a
     @replies_total = all_replies.size
     @showing_all_replies = params[:replies] == "all" || @replies_total <= REPLIES_PREVIEW_COUNT
@@ -77,6 +84,30 @@ class PostsController < ApplicationController
     redirect_to posts_path, notice: "Post was successfully deleted."
   end
 
+  def report
+    if @post.user == current_user
+      redirect_to @post, alert: "You cannot report your own post."
+      return
+    end
+
+    if already_reported?(@post)
+      redirect_to @post, alert: "You have already reported this post."
+      return
+    end
+
+    moderator = User.where(email: MODERATOR_EMAILS).where.not(id: current_user.id).first
+    if moderator.present?
+      conversation = Conversation.direct_between(current_user, moderator)
+      conversation.messages.create!(
+        user: current_user,
+        kind: "text",
+        body: "[Post Report] Post ##{@post.id} (#{@post.title}) - #{post_url(@post)}"
+      )
+    end
+
+    redirect_to @post, notice: "Post reported to the LionDen team."
+  end
+
   private
 
   def set_active_post
@@ -91,6 +122,12 @@ class PostsController < ApplicationController
     unless @post.user == current_user
       redirect_to posts_path, alert: "You are not authorized to edit this post."
     end
+  end
+
+  def already_reported?(post)
+    Message.where(user: current_user)
+           .where("body LIKE ?", "[Post Report] Post ##{post.id} (%")
+           .exists?
   end
 
   def post_params
