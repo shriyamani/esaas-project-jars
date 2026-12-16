@@ -87,7 +87,12 @@ textarea.form_input {
   background: var(--color-hover-tint); 
 }
 
-.chip input:checked + span {
+.chip .field_with_errors {
+  display: contents;
+}
+
+.chip input:checked + span,
+.chip:has(input:checked) span {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
