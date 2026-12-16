@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   end
   resources :posts do
     post :report, on: :member
+    get :image, on: :member
     resources :replies, only: [ :create, :edit, :update, :destroy ]
     resource :like, only: [ :create, :destroy ]
     resource :rsvp, only: [ :create, :destroy ]

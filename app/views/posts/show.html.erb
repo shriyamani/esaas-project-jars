@@ -73,6 +73,12 @@
       <div class="post_detail_body"><%= simple_format(@post.body) %></div>
     <% end %>
 
+    <% if @post.image? %>
+      <div class="post_detail_image mb-3">
+        <%= image_tag image_post_path(@post), alt: @post.title, class: "img-fluid rounded" %>
+      </div>
+    <% end %>
+
     <%= render "posts/membership_controls", post: @post %>
 
     <footer class="post_card_footer">

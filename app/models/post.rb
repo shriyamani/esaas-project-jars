@@ -4,8 +4,10 @@ class Post < ApplicationRecord
   TRENDING_WINDOW = 48.hours
   TRENDING_LIKE_WEIGHT = 1
   TRENDING_REPLY_WEIGHT = 2
+  ALLOWED_IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
+  MAX_IMAGE_SIZE = 2.megabytes
 
-  attr_accessor :custom_expires_at
+  attr_accessor :custom_expires_at, :image, :remove_image
   attr_writer :event_start_time, :event_end_time
 
   alias_attribute :date, :event_date
@@ -24,6 +26,7 @@ class Post < ApplicationRecord
 
   before_validation :compose_event_time
   before_validation :apply_expiration_preset
+  before_validation :process_image_upload
   after_create :notify_followers
   after_save :ensure_group_conversation, if: -> { spots_available.present? }
 
@@ -36,6 +39,7 @@ class Post < ApplicationRecord
   validate :event_date_cannot_be_after_expires_at, if: -> { event_date.present? && expires_at.present? }
   validates :spots_available, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validate :spots_available_cannot_be_less_than_memberships
+  validate :validate_image
 
   scope :active, -> { where("expires_at > ?", Time.current) }
   scope :search, ->(query) {
@@ -74,6 +78,10 @@ class Post < ApplicationRecord
 
   def display_author
     anonymous? ? "Anonymous" : user&.name
+  end
+
+  def image?
+    image_data.present? && image_content_type.present?
   end
 
   def liked_by?(user)
@@ -258,5 +266,30 @@ class Post < ApplicationRecord
 
   def preset_newly_chosen?
     new_record? || will_save_change_to_expiration_preset?
+  end
+
+  def process_image_upload
+    if remove_image == "1"
+      self.image_data = nil
+      self.image_content_type = nil
+    end
+
+    return if image.blank? || !image.respond_to?(:read)
+
+    image.rewind if image.respond_to?(:rewind)
+    self.image_data = image.read
+    self.image_content_type = image.content_type.to_s.downcase
+  end
+
+  def validate_image
+    return if image_data.blank?
+
+    unless ALLOWED_IMAGE_TYPES.include?(image_content_type)
+      errors.add(:image, "must be a PNG, JPEG, GIF, or WebP")
+    end
+
+    if image_data.bytesize > MAX_IMAGE_SIZE
+      errors.add(:image, "must be 2 MB or smaller")
+    end
   end
 end
