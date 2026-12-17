@@ -119,7 +119,16 @@ class PostsController < ApplicationController
   private
 
   def set_active_post
-    @post = Post.active.find(params[:id])
+    @post = Post.active.find_by(id: params[:id])
+    return if @post.present?
+
+    if action_name == "image"
+      head :not_found
+    elsif Post.exists?(id: params[:id])
+      redirect_to posts_path, alert: "This post has expired."
+    else
+      raise ActiveRecord::RecordNotFound
+    end
   end
 
   def set_post
