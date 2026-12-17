@@ -253,7 +253,8 @@ RSpec.describe "Posts", type: :request do
 
       travel_to start_time + 2.hours do
         get post_path(post_record)
-        expect(response).to have_http_status(:not_found)
+        expect(response).to redirect_to(posts_path)
+        expect(flash[:alert]).to eq("This post has expired.")
       end
     end
   end
