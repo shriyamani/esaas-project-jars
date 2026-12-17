@@ -31,6 +31,9 @@ RSpec.describe "Post Images", type: :request do
       created = Post.last
       expect(created).to be_image
 
+      get posts_path
+      expect(response.body).to include(image_post_path(created))
+
       get post_path(created)
       expect(response.body).to include(image_post_path(created))
 

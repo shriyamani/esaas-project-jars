@@ -18,6 +18,12 @@
     <p class="post_card_body"><%= highlight_post_keyword(post_card_excerpt(post.body, local_assigns[:search_keyword]), local_assigns[:search_keyword]) %></p>
   <% end %>
 
+  <% if post.image? %>
+    <div class="post_card_image mb-2">
+      <%= image_tag image_post_path(post), alt: post.title, class: "img-fluid rounded", style: "max-height: 220px; width: 100%; object-fit: cover;" %>
+    </div>
+  <% end %>
+
   <%= render "posts/membership_controls", post: post %>
 
   <% if post.event? %>
